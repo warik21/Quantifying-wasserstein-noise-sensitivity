@@ -89,6 +89,10 @@ def plot_fitted_curves(results_df, fits, prefix, save):
     """
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
 
+    plt.rcParams['axes.labelsize'] = 18   # default label font size
+    plt.rcParams['xtick.labelsize'] = 18  # x-tick font size
+    plt.rcParams['ytick.labelsize'] = 18  # y-tick font size
+
     colors = {"W1_distance_avg": "#d0747f", "W2_distance_avg": "#2065ab", "L2_distance_avg": "sandybrown",}
     markers = {"W1_distance_avg": "o", "W2_distance_avg": "s", "L2_distance_avg": "^",}
 
@@ -145,13 +149,13 @@ def plot_fitted_curves(results_df, fits, prefix, save):
 
         ax.set_xscale("log")
         ax.set_yscale("log")
-        ax.set_xlabel("$\\sigma$", fontsize=12)
-        ax.set_title(metric.replace('_distance_avg', ''), fontsize=14)
+        ax.set_xlabel("$\\sigma$", fontsize=24)
+        ax.set_title(metric.replace('_distance_avg', ''), fontsize=20)
         ax.set_xlim(min(x_original), max(x_original))
         ax.grid()
-        ax.legend(fontsize=10, loc="best")
+        ax.legend(fontsize=12, loc="best")
 
-    axes[0].set_ylabel("$d\\,(\\mu+\\epsilon, \\mu)$", fontsize=12)
+    axes[0].set_ylabel("$d\\,(\\mu+\\epsilon, \\mu)$", fontsize=24)
     
     plt.tight_layout()
 
@@ -180,9 +184,9 @@ def plot_distance_ratios(df, file_prefix, save_fig=True):
 
     ax.set_xscale('log')
     ax.set_yscale('log')
-    ax.set_xlabel(r'$\sigma$', fontsize=12)
-    ax.set_ylabel(r'Distance Ratio', fontsize=12)
-    ax.legend(fontsize=10, loc='best')
+    ax.set_xlabel(r'$\sigma$', fontsize=28)
+    ax.set_ylabel(r'Distance Ratio', fontsize=28)
+    ax.legend(fontsize=28, loc='best')
     ax.grid(True)
 
     if save_fig:
@@ -193,13 +197,9 @@ def plot_distance_ratios(df, file_prefix, save_fig=True):
 
 
 def plot_distance_differences(df, file_prefix, save_fig=True):
-    """
-    Plots the differences between noisy and original distances for W1, W2, L2, and diffusion distances.
-    The function signature is preserved.
-    """
     plt.figure(figsize=(10, 4))
     resolution = df['resolution'].iloc[0]
-    d = math.sqrt(2) / 2  # Diameter constant
+    d = math.sqrt(2) / 2
     const1 = 4 * resolution * np.log2(resolution) / math.sqrt(math.pi)
     const2 = resolution * 2 / math.sqrt(math.pi)
     const_total = const1 + const2
@@ -208,30 +208,30 @@ def plot_distance_differences(df, file_prefix, save_fig=True):
              label='$W_1(\\mu_\\sigma, \\nu_\\sigma)$',
              color='#b1182b', linewidth=2)
     plt.plot(df['noise_std'],  df['original_W1'] + (math.sqrt(1/2) * const_total * df['noise_std']),
-             color='#b1182b', linestyle='--', label='$W_1$ Theoretical bound', linewidth=2)
-    # W2
+             color='#b1182b', linestyle='--', linewidth=2)
+
     plt.plot(df['noise_std'], df['noisy_vs_noisy_W2'], label='$W_2(\\mu_\\sigma, \\nu_\\sigma)$',
              color='#2065ab', linewidth=2)
     plt.plot(df['noise_std'], (d ** (1-0.5)) * (df['original_W1'] ** 0.5) + d * ((const_total * df['noise_std']) ** 0.5),
-             color='#2065ab', linestyle='--', label='$W_2$ Theoretical bound', linewidth=2)
-    # W3
+             color='#2065ab', linestyle='--', linewidth=2)
+
     plt.plot(df['noise_std'], df['noisy_vs_noisy_W3'], label='$W_3(\\mu_\\sigma, \\nu_\\sigma)$',
              color='sandybrown', linewidth=2)
     plt.plot(df['noise_std'], (d ** (1-1/3)) * (df['original_W1'] ** (1/3)) + d * ((const_total * df['noise_std']) ** (1/3)),
-             color='sandybrown', linestyle='--', label='$W_3$ Theoretical bound', linewidth=2)
+             color='sandybrown', linestyle='--', linewidth=2)
 
-    plt.xlabel('$\\sigma$')
+    plt.xlabel('$\\sigma$', fontsize=16)
     plt.xscale('log')
     plt.yscale('log')
-    plt.ylabel("$d\\,(\\mu+\\epsilon_\\mu, \\nu+\\epsilon_\\nu)$", fontsize=12)
-    plt.legend()
+    plt.ylabel("$d\\,(\\mu+\\epsilon_\\mu, \\nu+\\epsilon_\\nu)$", fontsize=16)
+    plt.tick_params(labelsize=18)
+    plt.legend(fontsize=18)
     plt.xlim(min(df['noise_std']), max(df['noise_std']))
     plt.grid(True)
     if save_fig:
         file_name = f'{file_prefix}_distance_differences_W1_W2_W3_W4'
         plt.savefig(f'{file_name}.pdf', format='pdf', dpi=1200, bbox_inches='tight')
     plt.show()
-
 
 def visualize_single_image_results(results_df, file_prefix, save_fig=True):
     """Visualize the results of single image experiments."""
@@ -256,17 +256,20 @@ def plot_multiple_distance_ratios(
 
     # Global style tweaks (optional)
     plt.rcParams['axes.labelsize'] = 18   # default label font size
-    plt.rcParams['xtick.labelsize'] = 16  # x-tick font size
-    plt.rcParams['ytick.labelsize'] = 16  # y-tick font size
+    plt.rcParams['xtick.labelsize'] = 18  # x-tick font size
+    plt.rcParams['ytick.labelsize'] = 18  # y-tick font size
 
     # 1. Create subplots with shared x and y axes
     fig, axes = plt.subplots(
-        nrows=1,
-        ncols=len(results_dfs),
-        figsize=(16, 4),
+        nrows=2,
+        ncols=2,
+        figsize=(10, 8),
         sharex=True,
         sharey=True
     )
+
+    # CHANGE: Flatten the 2x2 axes array into a 1D list so the zip loop below works unchanged
+    axes = axes.flatten()
 
     for ax, df, title in zip(axes, results_dfs, subplot_titles):
 
@@ -276,20 +279,26 @@ def plot_multiple_distance_ratios(
                 label=r'$W_2$', color='#2065ab', alpha=0.7, linewidth=3)
         ax.plot(df['noise_std'], df['L2_ratio'],
                 label=r'$L_2$', color='sandybrown', alpha=0.7, linewidth=3)
-        ax.set_xlabel(r'$\sigma$', fontsize=16)
+
+        # Only set xlabel on bottom row to avoid clutter (indices 2 and 3)
+        if ax in axes[-2:]:
+            ax.set_xlabel(r'$\sigma$', fontsize=18)
+
         ax.set_xlim(df['noise_std'].min(), df['noise_std'].max())
 
         ax.set_xscale('log')
         ax.set_yscale('log')
-        ax.set_title(title, fontsize=16)
+        ax.set_title(title, fontsize=18)
         ax.grid()
 
     # 4. Add shared elements and finalize the layout
-    axes[0].set_ylabel('Distance Ratio', fontsize=14)
+    # Apply ylabel to both plots in the left column
+    axes[0].set_ylabel('Distance Ratio', fontsize=18)
+    axes[2].set_ylabel('Distance Ratio', fontsize=18)
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center',
-               bbox_to_anchor=(0.5, -0.1), ncol=len(labels), fontsize=16)
+               bbox_to_anchor=(0.5, -0.02), ncol=len(labels), fontsize=18)
 
     fig.tight_layout(rect=[0, 0.05, 1, 0.95])
 
