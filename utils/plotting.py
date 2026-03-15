@@ -261,9 +261,9 @@ def plot_multiple_distance_ratios(
 
     # 1. Create subplots with shared x and y axes
     fig, axes = plt.subplots(
-        nrows=2,
-        ncols=2,
-        figsize=(10, 8),
+        nrows=1,
+        ncols=4,
+        figsize=(16, 4),
         sharex=True,
         sharey=True
     )
@@ -291,10 +291,19 @@ def plot_multiple_distance_ratios(
         ax.set_title(title, fontsize=18)
         ax.grid()
 
+        # Prominent y=1 reference line
+        ax.axhline(y=1, color='black', linewidth=1.8, linestyle='--', zorder=2)
+
     # 4. Add shared elements and finalize the layout
     # Apply ylabel to both plots in the left column
     axes[0].set_ylabel('Distance Ratio', fontsize=18)
     axes[2].set_ylabel('Distance Ratio', fontsize=18)
+
+    # Show "1" instead of "10^0" on the y-axis
+    from matplotlib.ticker import FuncFormatter
+    y_fmt = FuncFormatter(lambda val, pos: f'{int(val)}' if val == 1 else f'$10^{{{int(np.log10(val))}}}$')
+    for ax in axes:
+        ax.yaxis.set_major_formatter(y_fmt)
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center',

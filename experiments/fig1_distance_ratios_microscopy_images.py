@@ -116,6 +116,15 @@ ax_ratio.set_title(r'Distance Ratios vs. Noise Standard Deviation', fontsize=14)
 ax_ratio.legend(fontsize=16, loc='best')
 ax_ratio.grid(True, axis='y', linestyle='-', alpha=0.5)
 
+# Prominent y=1 reference line
+ax_ratio.axhline(y=1, color='black', linewidth=1.8, linestyle='--', zorder=2)
+
+# Show "1" instead of "10^0" on the y-axis
+from matplotlib.ticker import FuncFormatter
+ax_ratio.yaxis.set_major_formatter(
+    FuncFormatter(lambda val, pos: f'{int(val)}' if val == 1 else f'$10^{{{int(np.log10(val))}}}$')
+)
+
 # Vertical guides at each thumbnail center
 for x in display_x_std:
     ax_ratio.axvline(x=x, linestyle='--', linewidth=0.6, alpha=0.7)
