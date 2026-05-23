@@ -46,9 +46,13 @@ def noise_image(im, noise_param):
     Returns:
     - noisy_image: np.ndarray, the resulting image after adding noise.
     """
-    # Generate a noise array with the same shape as the image
-    noise = np.random.normal(0, noise_param, im.shape)
-    noise -= np.mean(noise)  # Center the noise around zero
+    # Implements Assumption 1 (noise model) from the paper:
+    # N ~ N(0, Sigma) where Sigma_ii = sigma^2, Sigma_ij = -sigma^2/(m-1).
+    # Equivalent to drawing i.i.d. N(0, sigma^2 * m/(m-1)) and centering.
+    m = im.size
+    inflated_std = noise_param * np.sqrt(m / (m - 1))
+    noise = np.random.normal(0, inflated_std, im.shape)
+    noise -= np.mean(noise)
 
     # Add the noise to the image. This creates a new noisy image array.
     noisy_image = im + noise

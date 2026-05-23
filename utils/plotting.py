@@ -111,8 +111,13 @@ def plot_fitted_curves(results_df, fits, prefix, save):
         y_original = results_df[metric]
 
         # Plot original data
-        ax.plot(x_original, y_original, markersize=4, color=colors[metric], 
+        ax.plot(x_original, y_original, markersize=4, color=colors[metric],
                 marker=markers[metric], linestyle='None', label='Distance')
+        ci_lo_col = metric + '_ci_lo'
+        ci_hi_col = metric + '_ci_hi'
+        if ci_lo_col in results_df.columns and ci_hi_col in results_df.columns:
+            ax.fill_between(x_original, results_df[ci_lo_col], results_df[ci_hi_col],
+                            color=colors[metric], alpha=0.15)
         
         # Get fit parameters and plot fit
         if metric.startswith("W"):
@@ -204,21 +209,22 @@ def plot_distance_differences(df, file_prefix, save_fig=True):
     const2 = resolution * 2 / math.sqrt(math.pi)
     const_total = const1 + const2
 
-    plt.plot(df['noise_std'], df['noisy_vs_noisy_W1'],
-             label='$W_1(\\mu_\\sigma, \\nu_\\sigma)$',
-             color='#b1182b', linewidth=2)
-    plt.plot(df['noise_std'],  df['original_W1'] + (math.sqrt(1/2) * const_total * df['noise_std']),
-             color='#b1182b', linestyle='--', linewidth=2)
+    dist_plots = [
+        ('noisy_vs_noisy_W1', '$W_1(\\mu_\\sigma, \\nu_\\sigma)$', '#b1182b',
+         df['original_W1'] + (math.sqrt(1/2) * const_total * df['noise_std'])),
+        ('noisy_vs_noisy_W2', '$W_2(\\mu_\\sigma, \\nu_\\sigma)$', '#2065ab',
+         (d ** (1-0.5)) * (df['original_W1'] ** 0.5) + d * ((const_total * df['noise_std']) ** 0.5)),
+        ('noisy_vs_noisy_W3', '$W_3(\\mu_\\sigma, \\nu_\\sigma)$', 'sandybrown',
+         (d ** (1-1/3)) * (df['original_W1'] ** (1/3)) + d * ((const_total * df['noise_std']) ** (1/3))),
+    ]
 
-    plt.plot(df['noise_std'], df['noisy_vs_noisy_W2'], label='$W_2(\\mu_\\sigma, \\nu_\\sigma)$',
-             color='#2065ab', linewidth=2)
-    plt.plot(df['noise_std'], (d ** (1-0.5)) * (df['original_W1'] ** 0.5) + d * ((const_total * df['noise_std']) ** 0.5),
-             color='#2065ab', linestyle='--', linewidth=2)
-
-    plt.plot(df['noise_std'], df['noisy_vs_noisy_W3'], label='$W_3(\\mu_\\sigma, \\nu_\\sigma)$',
-             color='sandybrown', linewidth=2)
-    plt.plot(df['noise_std'], (d ** (1-1/3)) * (df['original_W1'] ** (1/3)) + d * ((const_total * df['noise_std']) ** (1/3)),
-             color='sandybrown', linestyle='--', linewidth=2)
+    for col, label, color, bound in dist_plots:
+        plt.plot(df['noise_std'], df[col], label=label, color=color, linewidth=2)
+        plt.plot(df['noise_std'], bound, color=color, linestyle='--', linewidth=2)
+        ci_lo, ci_hi = col + '_ci_lo', col + '_ci_hi'
+        if ci_lo in df.columns and ci_hi in df.columns:
+            plt.fill_between(df['noise_std'], df[ci_lo], df[ci_hi],
+                             color=color, alpha=0.15)
 
     plt.xlabel('$\\sigma$', fontsize=16)
     plt.xscale('log')
