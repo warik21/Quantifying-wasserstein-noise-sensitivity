@@ -13,7 +13,6 @@ from utils.calculations import measure_noise_effects_on_image_pair, run_image_pa
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROTATION_DIR = os.path.join(PROJECT_ROOT, "results", "rotation experiment")
 images_path = os.path.join(ROTATION_DIR, "extracted_images_normalized")
-results_dir = os.path.join(PROJECT_ROOT, "results_gradual_change_images")
 resolution = 32
 num_exp = 50
 n_parallel = 20

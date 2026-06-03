@@ -4,3 +4,8 @@ __pycache__/
 .env
 .idea/
 node_modules/
+
+# Local preprint copies
+*.pdf
+!results/**/*.pdf
+!docs/**/*.pdf
