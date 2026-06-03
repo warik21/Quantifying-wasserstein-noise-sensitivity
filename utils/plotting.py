@@ -6,6 +6,11 @@ import re
 import numpy as np
 from scipy.stats import linregress
 
+from utils.paper_style import PAPER_RCPARAMS
+
+# Apply camera-ready paper styling on import. Override per-figure if needed.
+plt.rcParams.update(PAPER_RCPARAMS)
+
 
 def fit_power_law(x, y):
     """
@@ -160,7 +165,7 @@ def plot_fitted_curves(results_df, fits, prefix, save):
         ax.grid()
         ax.legend(fontsize=12, loc="best")
 
-    axes[0].set_ylabel("$d\\,(\\mu+\\epsilon, \\mu)$", fontsize=24)
+    axes[0].set_ylabel("$d\\,(\\mu+\\varepsilon, \\mu)$", fontsize=24)
     
     plt.tight_layout()
 
@@ -202,7 +207,7 @@ def plot_distance_ratios(df, file_prefix, save_fig=True):
 
 
 def plot_distance_differences(df, file_prefix, save_fig=True):
-    plt.figure(figsize=(10, 4))
+    fig, ax = plt.subplots(figsize=(6, 3.5))
     resolution = df['resolution'].iloc[0]
     d = math.sqrt(2) / 2
     const1 = 4 * resolution * np.log2(resolution) / math.sqrt(math.pi)
@@ -219,24 +224,23 @@ def plot_distance_differences(df, file_prefix, save_fig=True):
     ]
 
     for col, label, color, bound in dist_plots:
-        plt.plot(df['noise_std'], df[col], label=label, color=color, linewidth=2)
-        plt.plot(df['noise_std'], bound, color=color, linestyle='--', linewidth=2)
+        ax.plot(df['noise_std'], df[col], label=label, color=color, linewidth=2)
+        ax.plot(df['noise_std'], bound, color=color, linestyle='--', linewidth=2)
         ci_lo, ci_hi = col + '_ci_lo', col + '_ci_hi'
         if ci_lo in df.columns and ci_hi in df.columns:
-            plt.fill_between(df['noise_std'], df[ci_lo], df[ci_hi],
-                             color=color, alpha=0.15)
+            ax.fill_between(df['noise_std'], df[ci_lo], df[ci_hi],
+                            color=color, alpha=0.15)
 
-    plt.xlabel('$\\sigma$', fontsize=16)
-    plt.xscale('log')
-    plt.yscale('log')
-    plt.ylabel("$d\\,(\\mu+\\epsilon_\\mu, \\nu+\\epsilon_\\nu)$", fontsize=16)
-    plt.tick_params(labelsize=18)
-    plt.legend(fontsize=18)
-    plt.xlim(min(df['noise_std']), max(df['noise_std']))
-    plt.grid(True)
+    ax.set_xlabel(r'$\sigma$')
+    ax.set_xscale('log')
+    ax.set_yscale('log')
+    ax.set_ylabel(r'$d\,(\mu+\varepsilon_\mu, \nu+\varepsilon_\nu)$')
+    ax.legend()
+    ax.set_xlim(min(df['noise_std']), max(df['noise_std']))
+    ax.grid(True)
     if save_fig:
         file_name = f'{file_prefix}_distance_differences_W1_W2_W3_W4'
-        plt.savefig(f'{file_name}.pdf', format='pdf', dpi=1200, bbox_inches='tight')
+        fig.savefig(f'{file_name}.pdf', format='pdf', dpi=1200, bbox_inches='tight')
     plt.show()
 
 def visualize_single_image_results(results_df, file_prefix, save_fig=True):
@@ -260,21 +264,20 @@ def plot_multiple_distance_ratios(
     with a shared x-axis and a single, common x-label.
     """
 
-    # Global style tweaks (optional)
-    plt.rcParams['axes.labelsize'] = 18   # default label font size
-    plt.rcParams['xtick.labelsize'] = 18  # x-tick font size
-    plt.rcParams['ytick.labelsize'] = 18  # y-tick font size
+    # Larger fonts than PAPER_RCPARAMS defaults — the 2x2 grid is large enough
+    # that the per-axis text needs to be bumped for readability.
+    label_fs, title_fs, tick_fs, legend_fs = 18, 18, 16, 18
 
-    # 1. Create subplots with shared x and y axes
+    # 1. Create subplots with shared x and y axes (2x2 grid)
     fig, axes = plt.subplots(
-        nrows=1,
-        ncols=4,
-        figsize=(16, 4),
+        nrows=2,
+        ncols=2,
+        figsize=(8.5, 7),
         sharex=True,
         sharey=True
     )
 
-    # CHANGE: Flatten the 2x2 axes array into a 1D list so the zip loop below works unchanged
+    # Flatten the 2x2 axes array into a 1D list so the zip loop below works unchanged
     axes = axes.flatten()
 
     for ax, df, title in zip(axes, results_dfs, subplot_titles):
@@ -288,22 +291,23 @@ def plot_multiple_distance_ratios(
 
         # Only set xlabel on bottom row to avoid clutter (indices 2 and 3)
         if ax in axes[-2:]:
-            ax.set_xlabel(r'$\sigma$', fontsize=18)
+            ax.set_xlabel(r'$\sigma$', fontsize=label_fs)
 
         ax.set_xlim(df['noise_std'].min(), df['noise_std'].max())
 
         ax.set_xscale('log')
         ax.set_yscale('log')
-        ax.set_title(title, fontsize=18)
+        ax.set_title(title, fontsize=title_fs)
         ax.grid()
+        ax.tick_params(labelsize=tick_fs)
 
         # Prominent y=1 reference line
         ax.axhline(y=1, color='black', linewidth=1.8, linestyle='--', zorder=2)
 
     # 4. Add shared elements and finalize the layout
     # Apply ylabel to both plots in the left column
-    axes[0].set_ylabel('Distance Ratio', fontsize=18)
-    axes[2].set_ylabel('Distance Ratio', fontsize=18)
+    axes[0].set_ylabel('Distance Ratio', fontsize=label_fs)
+    axes[2].set_ylabel('Distance Ratio', fontsize=label_fs)
 
     # Show "1" instead of "10^0" on the y-axis
     from matplotlib.ticker import FuncFormatter
@@ -313,7 +317,8 @@ def plot_multiple_distance_ratios(
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='lower center',
-               bbox_to_anchor=(0.5, -0.02), ncol=len(labels), fontsize=18)
+               bbox_to_anchor=(0.5, -0.02), ncol=len(labels),
+               fontsize=legend_fs)
 
     fig.tight_layout(rect=[0, 0.05, 1, 0.95])
 

@@ -14,7 +14,7 @@ load_dotenv(find_dotenv())
 def read_dotmark_image(category: str = 'ClassicImages',
                        resolution: int = 32,
                        image_index: int = 1,
-                       base_path: str = Path(os.getenv('DOTMARK_DIR')).resolve()
+                       base_path: str = None
                        ) -> np.ndarray:
     """
     Reads an image using Pillow and converts it to a NumPy array.
@@ -23,11 +23,23 @@ def read_dotmark_image(category: str = 'ClassicImages',
     - category: str, the category of the image (e.g., 'ClassicImages').
     - resolution: int, the resolution of the image (e.g., 32).
     - image_index: int, the index of the image (1-based).
-    - base_path: str, the base path to the DOTmark images directory.
+    - base_path: str, the base path to the DOTmark images directory. If None,
+      reads the DOTMARK_DIR environment variable (set it in a .env file).
 
     Returns:
     - image_array: np.ndarray, the grayscale image as a NumPy array.
     """
+    if base_path is None:
+        dotmark_dir = os.getenv('DOTMARK_DIR')
+        if not dotmark_dir:
+            raise RuntimeError(
+                "DOTMARK_DIR is not set. The DOTmark-based figures (1-5) need "
+                "the DOTmark 1.0 dataset. Set DOTMARK_DIR to the Pictures/ "
+                "directory, e.g. in a .env file:\n"
+                "    DOTMARK_DIR=/path/to/DOTmark_1.0/Pictures\n"
+                "See README.md for details."
+            )
+        base_path = Path(dotmark_dir).resolve()
     filename = f"picture{resolution}_10{image_index:02d}.png"
     full_path = os.path.join(base_path, category, filename)
 

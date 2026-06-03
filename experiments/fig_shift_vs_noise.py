@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from utils.pre_processing import calculate_costs, noise_and_split_image
 from utils.calculations import calculate_wasserstein_l2_distances
+from utils.paper_style import PAPER_RCPARAMS
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -29,16 +30,7 @@ cost_matrix = calculate_costs((resolution, resolution), metric="euclidean",
                               cyclic=True)
 metric_colors = {"L2": "sandybrown", "W1": "#b1182b", "W2": "#2065ab"}
 
-# Paper-ready styling
-plt.rcParams.update({
-    "font.size": 18, "axes.linewidth": 1.5,
-    "axes.labelsize": 20, "axes.titlesize": 20,
-    "xtick.labelsize": 16, "ytick.labelsize": 16,
-    "xtick.major.width": 1.5, "ytick.major.width": 1.5,
-    "xtick.major.size": 6, "ytick.major.size": 6,
-    "xtick.minor.width": 1.0, "ytick.minor.width": 1.0,
-    "legend.fontsize": 14, "legend.frameon": True, "legend.framealpha": 0.9,
-})
+plt.rcParams.update(PAPER_RCPARAMS)
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(script_dir)
@@ -101,7 +93,9 @@ sigma_arr = np.array(sigma_values)
 # ---------------------------------------------------------------------------
 # Plot
 # ---------------------------------------------------------------------------
-fig, axes = plt.subplots(1, 2, figsize=(14, 6.5))
+# Stacked at single-column ICML width — generates at display size so
+# fonts render at their true size in the paper
+fig, axes = plt.subplots(2, 1, figsize=(4.0, 4.2), sharex=True)
 
 for di, delta in enumerate(deltas):
     ax = axes[di]
@@ -109,22 +103,22 @@ for di, delta in enumerate(deltas):
         nd = np.array(noise_dists[m])
         ns = np.array(noise_stds[m])
         ax.plot(sigma_arr, nd, "o-", color=metric_colors[m],
-                label=f"{m} noise", linewidth=2.8, markersize=8,
-                markeredgecolor="white", markeredgewidth=0.8)
+                label=f"{m} noise", linewidth=1.5, markersize=4,
+                markeredgecolor="white", markeredgewidth=0.5)
         ax.fill_between(sigma_arr, nd - ns, nd + ns,
                         color=metric_colors[m], alpha=0.12)
         ax.axhline(shift_dists[delta][m], color=metric_colors[m],
-                   linestyle="--", linewidth=2.0, alpha=0.65,
+                   linestyle="--", linewidth=1.2, alpha=0.65,
                    label=f"{m} shift")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlabel(r"$\sigma$")
-    if di == 0:
-        ax.set_ylabel("Distance")
+    if di == len(deltas) - 1:
+        ax.set_xlabel(r"$\sigma$")
+    ax.set_ylabel("Distance")
     ax.set_title(rf"Shift $\Delta$ = {delta} pixels")
-    ax.legend(ncol=2, loc="lower right", columnspacing=0.8,
-              handlelength=1.5, borderpad=0.4, labelspacing=0.3)
-    ax.grid(True, alpha=0.25, which="both", linewidth=0.8)
+    ax.legend(ncol=2, loc="lower right", columnspacing=0.6,
+              handlelength=1.2, borderpad=0.3, labelspacing=0.2)
+    ax.grid(True, alpha=0.3, which="both", linewidth=0.5)
 
 plt.tight_layout()
 out = os.path.join(results_dir, "exp3_shift_vs_noise_loglog_3panel.pdf")
