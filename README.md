@@ -4,6 +4,7 @@ Source code and experiments for the paper **"Quantifying the noise sensitivity
 of the Wasserstein metric for images."** We study how the signed Wasserstein
 discrepancy between images on a fixed pixel grid behaves under pixel-wise
 additive Gaussian noise.
+Full paper can be found at https://arxiv.org/abs/2510.01015
 
 ## Setup
 
